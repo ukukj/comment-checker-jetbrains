@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "io.github.ukukj"
-version = "1.0.2"
+version = "1.0.3"
 
 val sinceIdeVersion = "2025.1"
 val buildIdeVersion = "2025.1.7.2"
@@ -99,6 +99,10 @@ intellijPlatform {
             untilBuild = provider { null }
         }
         changeNotes = """
+            <b>1.0.3</b>
+            <ul>
+              <li>Works with JetBrains IDEs 2025.1 and later. Previous versions required 2026.1.</li>
+            </ul>
             <b>1.0.2</b>
             <ul>
               <li>The description now says that comments are checked in every language with an installed language plugin.

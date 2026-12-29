@@ -12,7 +12,7 @@ Deleted comments are listed too and open in the diff.
 
 ## Supported
 
-- IDEs: IntelliJ IDEA, PyCharm and other JetBrains IDEs, 2026.1 or later.
+- IDEs: IntelliJ IDEA, PyCharm and other JetBrains IDEs, 2025.1 or later.
 - UI language: follows the IDE language. Korean when the Korean language pack is active, English otherwise.
 - Languages: any language with an installed language plugin. Whatever the plugin recognizes as a comment is listed, in source code, build scripts, CI workflows and config files alike.
 - Files that open without a language plugin (highlighting only) are not checked. They are listed under "Not checked: no language plugin installed", so they don't look comment-free.

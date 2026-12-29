@@ -12,7 +12,7 @@ Commit 창에 **Comments** 탭을 붙인다. Commit 창에 오른 파일(Changes
 
 ## 지원 범위
 
-- IDE: IntelliJ IDEA, PyCharm 등 JetBrains IDE 2026.1 이상.
+- IDE: IntelliJ IDEA, PyCharm 등 JetBrains IDE 2025.1 이상.
 - 화면 언어: IDE 언어를 따름. 한국어 언어팩을 켠 IDE 는 한국어, 그 밖에는 영어.
 - 언어: 언어 플러그인이 설치된 언어는 모두. 그 플러그인이 주석으로 인식하는 것은 소스 코드든 빌드 스크립트·CI 워크플로·설정 파일이든 다 잡는다.
 - 언어 플러그인 없이(색만 입혀서) 열리는 파일은 확인하지 않는다. "언어 플러그인이 없어 확인 못 한 파일" 묶음에 따로 보여서 주석이 없는 파일과 헷갈리지 않는다.
