@@ -19,4 +19,5 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - run: ./gradlew test -PrecentIde
       - run: ./gradlew test buildPlugin verifyPlugin

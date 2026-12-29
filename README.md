@@ -67,15 +67,16 @@ Marks
 ## Development
 
 ```bash
-./gradlew test       # rule tests. -PpythonPlugin=<path> if the Python plugin is elsewhere. Go tests are skipped without the Go plugin (-PgoPlugin=<path> -PgoTemplatePlugin=<path>)
-./gradlew verifyPlugin                 # Marketplace verifier against the installed IntelliJ IDEA
-./gradlew verifyPlugin -PverifyPyCharm  # also verify PyCharm 2026.1 (downloads PyCharm the first time)
-./gradlew runIde     # launch a sandbox IDE
+./gradlew test              # rule tests on IntelliJ IDEA 2025.1.7.2
+./gradlew test -PrecentIde  # the same tests built against the installed IntelliJ IDEA. -PpythonPlugin=<path> if the Python plugin is elsewhere. Go tests run only here and are skipped without the Go plugin (-PgoPlugin=<path> -PgoTemplatePlugin=<path>)
+./gradlew verifyPlugin                 # Marketplace verifier against IntelliJ IDEA 2025.1 (first release) and the installed IntelliJ IDEA
+./gradlew verifyPlugin -PverifyPyCharm  # also verify PyCharm 2025.1 and 2026.1 (downloads PyCharm the first time)
+./gradlew runIde     # launch a sandbox IntelliJ IDEA 2025.1.7.2 (-PrecentIde for the installed one)
 # render the panel for a real repository's changes as a PNG (no IDE window)
 ./gradlew test --tests '*PanelSnapshotTest*' --rerun -PsnapshotRepo=<repo> -PsnapshotBase=dev -PsnapshotOut=/tmp/panel.png
 ```
 
-Builds against `/Applications/IntelliJ IDEA.app`. Use `-PlocalIde=<path>` for another location. Without an installed IDE (e.g. in CI), IntelliJ IDEA 2026.1 is downloaded.
+The lowest supported version is 2025.1. Builds against IntelliJ IDEA 2025.1.7.2, so code that uses an API added in 2025.2 or later fails to compile. An API added in a 2025.1.x update still compiles; only `verifyPlugin`, which checks the first 2025.1 release, catches it. Both IDEs are downloaded the first time. `-PrecentIde` and the second `verifyPlugin` target use `/Applications/IntelliJ IDEA.app`; use `-PlocalIde=<path>` for another location. Without an installed IDE (e.g. in CI), IntelliJ IDEA 2026.1 is downloaded. With `-PrecentIde`, `buildPlugin` and the tasks that use its zip (`verifyPlugin`, `signPlugin`, `publishPlugin`) stop before compiling, so release zips always come from the 2025.1 build.
 
 ## Translations
 

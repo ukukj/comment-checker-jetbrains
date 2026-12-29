@@ -67,15 +67,16 @@ zip 으로 설치하려면 [Releases](https://github.com/ukukj/comment-checker-j
 ## 개발
 
 ```bash
-./gradlew test       # 판정 로직 테스트. Python 플러그인 경로가 다르면 -PpythonPlugin=<경로>. Go 플러그인이 없으면 Go 테스트는 빠짐(-PgoPlugin=<경로> -PgoTemplatePlugin=<경로>)
-./gradlew verifyPlugin                 # 마켓 심사 도구로 설치된 IntelliJ 대상 검증
-./gradlew verifyPlugin -PverifyPyCharm  # PyCharm 2026.1 도 검증 (처음 한 번 PyCharm 을 내려받음)
-./gradlew runIde     # 샌드박스 IDE 로 띄워 보기
+./gradlew test              # 판정 로직 테스트. IntelliJ IDEA 2025.1.7.2 에서 돌림
+./gradlew test -PrecentIde  # 같은 테스트를 설치된 IntelliJ 로 빌드해서. Python 플러그인 경로가 다르면 -PpythonPlugin=<경로>. Go 테스트는 여기서만 돌고 Go 플러그인이 없으면 빠짐(-PgoPlugin=<경로> -PgoTemplatePlugin=<경로>)
+./gradlew verifyPlugin                 # 마켓 심사 도구로 IntelliJ IDEA 2025.1(첫 릴리스)·설치된 IntelliJ 대상 검증
+./gradlew verifyPlugin -PverifyPyCharm  # PyCharm 2025.1·2026.1 도 검증 (처음 한 번 PyCharm 을 내려받음)
+./gradlew runIde     # 샌드박스 IntelliJ IDEA 2025.1.7.2 로 띄워 보기 (설치된 IntelliJ 는 -PrecentIde)
 # 실제 저장소의 변경으로 패널을 PNG 로 그려 보기 (IDE 창 없이)
 ./gradlew test --tests '*PanelSnapshotTest*' --rerun -PsnapshotRepo=<저장소> -PsnapshotBase=dev -PsnapshotOut=/tmp/panel.png
 ```
 
-`/Applications/IntelliJ IDEA.app` 을 빌드 대상으로 쓴다. 다른 위치면 `-PlocalIde=<경로>`. 설치된 IDE 가 없으면(CI 등) IntelliJ IDEA 2026.1 을 내려받는다.
+지원 하한은 2025.1 이다. IntelliJ IDEA 2025.1.7.2 로 빌드해서 2025.2 이후에 생긴 API 를 쓴 코드는 컴파일에서 걸린다. 2025.1.x 업데이트에서 생긴 API 는 컴파일을 통과하고, 2025.1 첫 릴리스를 검증하는 `verifyPlugin` 에서만 걸린다. 두 IDE 다 처음 한 번 내려받는다. `-PrecentIde` 와 `verifyPlugin` 의 두 번째 대상은 `/Applications/IntelliJ IDEA.app` 을 쓴다. 다른 위치면 `-PlocalIde=<경로>`. 설치된 IDE 가 없으면(CI 등) IntelliJ IDEA 2026.1 을 내려받는다. `-PrecentIde` 와 같이 쓰면 `buildPlugin` 과 그 zip 을 쓰는 태스크(`verifyPlugin`, `signPlugin`, `publishPlugin`)는 컴파일 전에 멈춰서 배포용 zip 은 늘 2025.1 빌드에서 나온다.
 
 ## 라이선스
 

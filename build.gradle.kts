@@ -10,7 +10,12 @@ plugins {
 group = "io.github.ukukj"
 version = "1.0.2"
 
-// 설치된 IDE 를 그대로 빌드 대상으로. 버전 불일치 없고 IDE 를 따로 내려받지 않음
+val sinceIdeVersion = "2025.1"
+val buildIdeVersion = "2025.1.7.2"
+val buildPythonVersion = "251.29188.72"
+val onRecentIde = providers.gradleProperty("recentIde").isPresent
+
+// -PrecentIde 는 설치된 IDE 를 그대로 빌드 대상으로. 버전 불일치 없고 IDE 를 따로 내려받지 않음
 val localIde = providers.gradleProperty("localIde").orElse("/Applications/IntelliJ IDEA.app")
 
 // Python 플러그인은 IntelliJ 기본 탑재가 아니라 마켓에서 설치한 것을 그대로 씀. 컴파일·테스트에만 필요
@@ -18,8 +23,8 @@ val pythonPlugin = providers.gradleProperty("pythonPlugin")
     .orElse("${System.getProperty("user.home")}/Library/Application Support/JetBrains/IntelliJIdea2026.1/plugins/python-ce")
 
 // 설치본이 없는 곳(CI)은 같은 버전을 내려받음. 설치한 IDE 를 올리면 두 버전도 같이 올릴 것
-val ideVersion = "2026.1"
-val pythonVersion = "261.22158.277"
+val recentIdeVersion = "2026.1"
+val recentPythonVersion = "261.22158.277"
 // -P 로 경로를 주면 없어도 내려받지 않고 실패하도록
 val useLocalIde = providers.gradleProperty("localIde").isPresent || file(localIde.get()).isDirectory
 val useLocalPython = providers.gradleProperty("pythonPlugin").isPresent || file(pythonPlugin.get()).isDirectory
@@ -27,8 +32,8 @@ val useLocalPython = providers.gradleProperty("pythonPlugin").isPresent || file(
 val userPlugins = "${System.getProperty("user.home")}/Library/Application Support/JetBrains/IntelliJIdea2026.1/plugins"
 val goPlugin = providers.gradleProperty("goPlugin").orElse("$userPlugins/go-plugin")
 val goTemplatePlugin = providers.gradleProperty("goTemplatePlugin").orElse("$userPlugins/go-template")
-// Go 플러그인은 유료판에서 직접 설치한 것이라 없는 컴퓨터가 있음. 없으면 Go 테스트를 통째로 뺌(통과로 세지 않도록)
-val hasGo = file(goPlugin.get()).isDirectory && file(goTemplatePlugin.get()).isDirectory
+// Go 플러그인은 유료판에서 직접 설치한 2026.1 용이라 -PrecentIde 에서만 넣음. 없으면 Go 테스트를 통째로 뺌(통과로 세지 않도록)
+val hasGo = onRecentIde && file(goPlugin.get()).isDirectory && file(goTemplatePlugin.get()).isDirectory
 
 repositories {
     mavenCentral()
@@ -39,10 +44,15 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        if (useLocalIde) local(localIde) else intellijIdea(ideVersion)
+        if (onRecentIde) {
+            if (useLocalIde) local(localIde) else intellijIdea(recentIdeVersion)
+            if (useLocalPython) localPlugin(pythonPlugin) else plugin("PythonCore", recentPythonVersion)
+        } else {
+            intellijIdeaUltimate(buildIdeVersion)
+            plugin("PythonCore", buildPythonVersion)
+        }
         bundledPlugin("com.intellij.java")
         bundledPlugin("org.jetbrains.kotlin")
-        if (useLocalPython) localPlugin(pythonPlugin) else plugin("PythonCore", pythonVersion)
         // 테스트 전용. 본 코드에서 이 플러그인들의 클래스를 참조하지 못하도록 컴파일 대상에서 뺌
         testBundledPlugin("JavaScript")
         testBundledPlugin("org.jetbrains.plugins.yaml")
@@ -70,19 +80,21 @@ kotlin {
 intellijPlatform {
     buildSearchableOptions = false
     instrumentCode = false
-    // 마켓플레이스 심사와 같은 검사. 빌드 대상 IDE 로만 돌려 IDE 를 따로 내려받지 않음
+    // 마켓플레이스 심사와 같은 검사
     pluginVerification {
         ides {
-            current()
+            create(IntelliJPlatformType.IntellijIdeaUltimate, sinceIdeVersion)
+            if (useLocalIde) local(localIde) else create(IntelliJPlatformType.IntellijIdea, recentIdeVersion)
             // -PverifyPyCharm 을 줄 때만. Java·Kotlin 없는 IDE 에서 로드되는지 확인용 (PyCharm 을 내려받음)
             if (providers.gradleProperty("verifyPyCharm").isPresent) {
-                create(IntelliJPlatformType.PyCharm, "2026.1")
+                create(IntelliJPlatformType.PyCharm, sinceIdeVersion)
+                create(IntelliJPlatformType.PyCharm, recentIdeVersion)
             }
         }
     }
     pluginConfiguration {
         ideaVersion {
-            sinceBuild = "261"
+            sinceBuild = sinceIdeVersion.split(".").let { (year, release) -> year.takeLast(2) + release }
             // 상한을 두지 않음. IDE 업데이트 때 꺼지지 않는 대신 API 가 바뀌면 오류로 드러나니 새 메이저마다 검증기를 돌릴 것
             untilBuild = provider { null }
         }
@@ -132,5 +144,13 @@ tasks.test {
     }
     if (!hasGo) {
         exclude("**/GoLanguageTest*")
+    }
+}
+
+if (onRecentIde) {
+    gradle.taskGraph.whenReady {
+        if (hasTask(":buildPlugin")) {
+            throw GradleException("-PrecentIde compiles against a newer IDE than since-build. Build the plugin zip without it.")
+        }
     }
 }
